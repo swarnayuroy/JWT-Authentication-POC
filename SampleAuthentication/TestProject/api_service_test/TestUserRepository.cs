@@ -39,7 +39,7 @@ namespace TestProject.api_service_test
         public async Task GetAllUsersAsync_ReturnsFalse_WhenNoUsersFound()
         {
             // Arrange
-            _userDetailServiceMock.Setup(x => x.GetUsersByType("Admin", 1, 5)).ReturnsAsync(new List<UserDetail>());
+            _userDetailServiceMock.Setup(x => x.GetUsersByType("Admin", 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail>());
 
             // Act
             var result = await _repository.GetAllUsersAsync(userId: Guid.NewGuid().ToString(), userType: "User", page: 1, pageSize: 5);
@@ -53,7 +53,7 @@ namespace TestProject.api_service_test
         public async Task GetAllUsersAsync_ReturnsSingleUser_WhenOneUserExists()
         {
             // Arrange
-            _userDetailServiceMock.Setup(x => x.GetUsersByType("User", 1, 5)).ReturnsAsync(new List<UserDetail>
+            _userDetailServiceMock.Setup(x => x.GetUsersByType("User", 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail>
             {
                 new UserDetail
                 {
@@ -85,7 +85,7 @@ namespace TestProject.api_service_test
         public async Task GetAllUsersAsync_ReturnsMultipleUsers_WhenMoreThanOneExists()
         {
             // Arrange
-            _userDetailServiceMock.Setup(x => x.GetUsersByType("Admin", 1, 5)).ReturnsAsync(new List<UserDetail>
+            _userDetailServiceMock.Setup(x => x.GetUsersByType("Admin", 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail>
             {
                 new UserDetail
                 {
@@ -124,7 +124,7 @@ namespace TestProject.api_service_test
         {
             // Arrange
             string searchTerm = "Doe";
-            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5)).ReturnsAsync(new List<UserDetail>
+            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail>
             {
                 new UserDetail
                 {
@@ -159,7 +159,7 @@ namespace TestProject.api_service_test
         {
             // Arrange
             string searchTerm = "@gmail.com";
-            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5)).ReturnsAsync(new List<UserDetail>
+            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail>
             {
                 new UserDetail
                 {
@@ -194,7 +194,7 @@ namespace TestProject.api_service_test
         {
             // Arrange
             string searchTerm = "XYZ";
-            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5)).ReturnsAsync(new List<UserDetail> {});
+            _userDetailServiceMock.Setup(x => x.FindUsers(searchTerm, 1, 5, It.IsAny<CancellationToken>())).ReturnsAsync(new List<UserDetail> {});
 
             //Act
             var result = await _repository.GetUserBySearch(userId: Guid.NewGuid().ToString(), page: 1, pageSize: 5, searchText: searchTerm);
@@ -211,7 +211,7 @@ namespace TestProject.api_service_test
         public async Task GetUserAsync_ReturnsFalse_WhenUserNotFound()
         {
             // Arrange
-            _userDetailServiceMock.Setup(x => x.GetUser("4d96c0ff-6f5e-4433-b7ed-46fa38974d79")).ReturnsAsync(new UserDetail());
+            _userDetailServiceMock.Setup(x => x.GetUser("4d96c0ff-6f5e-4433-b7ed-46fa38974d79", It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail());
 
             // Act
             var result = await _repository.GetUserAsync(Guid.NewGuid().ToString());
@@ -234,7 +234,7 @@ namespace TestProject.api_service_test
                 Role = "SuperAdmin",
                 IsVerified = true,
             };
-            _userDetailServiceMock.Setup(x => x.GetUser(userId)).ReturnsAsync(user);
+            _userDetailServiceMock.Setup(x => x.GetUser(userId, It.IsAny<CancellationToken>())).ReturnsAsync(user);
 
             //Act
             var result = await _repository.GetUserAsync(userId);
@@ -257,7 +257,7 @@ namespace TestProject.api_service_test
         public async Task GetUserDetailAsync_ReturnsFalse_WhenUserNotFound()
         {
             // Arrange
-            _userDetailServiceMock.Setup(x => x.GetUserDetail("4d96c0ff-6f5e-4433-b7ed-46fa38974d79")).ReturnsAsync(new FullUserDetail());
+            _userDetailServiceMock.Setup(x => x.GetUserDetail("4d96c0ff-6f5e-4433-b7ed-46fa38974d79", It.IsAny<CancellationToken>())).ReturnsAsync(new FullUserDetail());
 
             // Act
             var result = await _repository.GetUserDetailAsync(Guid.NewGuid().ToString());
@@ -281,7 +281,7 @@ namespace TestProject.api_service_test
                 LoggedInAt = DateTime.Now,
                 AccountOld = Convert.ToString(DateTime.Parse("2026-03-01T10:15:30"))
             };
-            _userDetailServiceMock.Setup(x => x.GetUserDetail(userId)).ReturnsAsync(fullUserDetail);
+            _userDetailServiceMock.Setup(x => x.GetUserDetail(userId, It.IsAny<CancellationToken>())).ReturnsAsync(fullUserDetail);
 
             // Act
             var result = await _repository.GetUserDetailAsync(userId);

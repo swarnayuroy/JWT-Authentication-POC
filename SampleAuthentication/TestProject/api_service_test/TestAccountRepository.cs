@@ -77,7 +77,7 @@ namespace TestProject.api_service_test
                 Password = "TestJohn@1994"
             };
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email)).ReturnsAsync(new UserDetail 
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail 
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = "John Doe",
@@ -103,21 +103,21 @@ namespace TestProject.api_service_test
                 Password = "TestJohn@1994"
             };
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email)).ReturnsAsync(new UserDetail
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail
             {
                 Id = userId.ToString(),
                 Name = "John Doe",
                 Email = credential.Email
             });
 
-            _accountDataServiceMock.Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password)).ReturnsAsync(new Account
+            _accountDataServiceMock.Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password, It.IsAny<CancellationToken>())).ReturnsAsync(new Account
             {
                 Id = Guid.NewGuid(),
                 UserId = userId,
                 Password = credential.Password
             });
 
-            _accountServiceMock.Setup(x => x.Update(It.IsAny<Account>())).ReturnsAsync(false);
+            _accountServiceMock.Setup(x => x.Update(It.IsAny<Account>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
             //Act
             var result = await _repository.CheckCredential(credential);
@@ -138,7 +138,7 @@ namespace TestProject.api_service_test
                 Password = "TestJohn@1994",
                 Client = "angular"
             };
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email)).ReturnsAsync(new UserDetail
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail
             {
                 Id = userId.ToString(),
                 Name = "John Doe",
@@ -177,11 +177,11 @@ namespace TestProject.api_service_test
             };
 
             _userDetailServiceMock
-                .Setup(x => x.GetUserByEmail(credential.Email))
+                .Setup(x => x.GetUserByEmail(credential.Email, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(user);
 
             _accountDataServiceMock
-                .Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password))
+                .Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Account
                 {
                     Id = Guid.NewGuid(),
@@ -190,7 +190,7 @@ namespace TestProject.api_service_test
                 });
 
             _accountServiceMock
-                .Setup(x => x.Update(It.IsAny<Account>()))
+                .Setup(x => x.Update(It.IsAny<Account>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(true);
 
             _jwtManagerMock
@@ -214,7 +214,7 @@ namespace TestProject.api_service_test
             _accountServiceMock.Verify(x => x.Update(It.Is<Account>(
                 account => account.UserId == userId &&
                            account.Id != Guid.Empty &&
-                           account.LoggedInAt != null)), Times.Once);
+                           account.LoggedInAt != null), It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
@@ -229,7 +229,7 @@ namespace TestProject.api_service_test
                 Client = "mvc"
             };
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email)).ReturnsAsync(new UserDetail
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(credential.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail
             {
                 Id = userId.ToString(),
                 Name = "John Doe",
@@ -237,7 +237,7 @@ namespace TestProject.api_service_test
                 Role = "User"
             });
 
-            _accountDataServiceMock.Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password))
+            _accountDataServiceMock.Setup(x => x.CheckAndGetAccount(userId.ToString(), credential.Password, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Account
                 {
                     Id = Guid.NewGuid(),
@@ -282,7 +282,7 @@ namespace TestProject.api_service_test
                 Password = "TestMiller@1995"
             };
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email)).ReturnsAsync(new UserDetail 
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail 
             {
                 Id = Guid.NewGuid().ToString(),
                 Name = userRegistrationDetail.Name,
@@ -309,9 +309,9 @@ namespace TestProject.api_service_test
                 Email = "doe.john@gmail.com",
                 Password = "TestJohn@1994"
             };
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email)).ReturnsAsync(new UserDetail());
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail());
 
-            _userServiceMock.Setup(x => x.Save(It.IsAny<User>())).ReturnsAsync(false);      
+            _userServiceMock.Setup(x => x.Save(It.IsAny<User>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);      
 
             //Act
             var result = await _repository.RegisterUser(userRegistrationDetail);
@@ -334,23 +334,23 @@ namespace TestProject.api_service_test
             
             User createdUser = new User { Id = Guid.NewGuid() };
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email)).ReturnsAsync(new UserDetail());
-            _userDetailServiceMock.Setup(x => x.GetUser(createdUser.Id.ToString())).ReturnsAsync(new UserDetail { 
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail());
+            _userDetailServiceMock.Setup(x => x.GetUser(createdUser.Id.ToString(), It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail { 
                 Id = createdUser.Id.ToString() 
             });
 
-            _userServiceMock.Setup(x => x.Save(It.IsAny<User>()))
-                .Callback<User>(user => createdUser = user)
+            _userServiceMock.Setup(x => x.Save(It.IsAny<User>(), It.IsAny<CancellationToken>()))
+                .Callback<User, CancellationToken>((user, _) => createdUser = user)
                 .ReturnsAsync(true);
             
             Account newAccount = new Account{
                 Id = Guid.NewGuid(),
                 UserId = createdUser.Id
             };
-            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>())).ReturnsAsync(false);
-            _accountDataServiceMock.Setup(x => x.GetAccountById(newAccount.Id.ToString())).ReturnsAsync(newAccount);
+            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+            _accountDataServiceMock.Setup(x => x.GetAccountById(newAccount.Id.ToString(), It.IsAny<CancellationToken>())).ReturnsAsync(newAccount);
             
-            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>())).ReturnsAsync(true);       
+            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);       
 
             //Act
             var result = await _repository.RegisterUser(userRegistrationDetail);
@@ -360,7 +360,7 @@ namespace TestProject.api_service_test
             Assert.That(result.Message, Is.EqualTo("Failed to create account."));
 
             //Verify that the user deletion was attempted for rollback
-            _userServiceMock.Verify(x => x.Delete(createdUser), Times.Once);
+            _userServiceMock.Verify(x => x.Delete(createdUser, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Test]
@@ -376,17 +376,17 @@ namespace TestProject.api_service_test
 
             User createdUser = new User();
 
-            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email)).ReturnsAsync(new UserDetail());
-            _userServiceMock.Setup(x => x.Save(It.IsAny<User>())).ReturnsAsync(true);
-            _userServiceMock.Setup(x => x.Save(It.IsAny<User>()))
-                .Callback<User>(user => createdUser = user)
+            _userDetailServiceMock.Setup(x => x.GetUserByEmail(userRegistrationDetail.Email, It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail());
+            _userServiceMock.Setup(x => x.Save(It.IsAny<User>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            _userServiceMock.Setup(x => x.Save(It.IsAny<User>(), It.IsAny<CancellationToken>()))
+                .Callback<User, CancellationToken>((user, _) => createdUser = user)
                 .ReturnsAsync(true);
 
             Account createdAccount = new Account();
 
-            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>())).ReturnsAsync(true);
-            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>()))
-                .Callback<Account>(account => createdAccount = account)
+            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+            _accountServiceMock.Setup(x => x.Save(It.IsAny<Account>(), It.IsAny<CancellationToken>()))
+                .Callback<Account, CancellationToken>((account, _) => createdAccount = account)
                 .ReturnsAsync(true);
             
 
@@ -407,14 +407,14 @@ namespace TestProject.api_service_test
             //Arrange
             var user = new User { Id = Guid.NewGuid(), Name = "John Doe", Email = "doe.john@gmail.com", Role = "User", IsVerified = true };
 
-            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString())).ReturnsAsync(new UserDetail { 
+            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString(), It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail { 
                 Id = user.Id.ToString(),
                 Name = user.Name,
                 Email = user.Email,
                 Role = user.Role,
                 IsVerified = user.IsVerified
             });
-            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>())).ReturnsAsync(true);
+            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
             //Act
             var result = await _repository.DeleteAccount(user.Id.ToString());
@@ -430,7 +430,7 @@ namespace TestProject.api_service_test
             //Arrange
             var user = new User { Id = Guid.NewGuid(), Name = "John Doe", Email = "doe.john@gmail.com", Role = "User", IsVerified = true };
 
-            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString())).ReturnsAsync(new UserDetail
+            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString(), It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail
             {
                 Id = user.Id.ToString(),
                 Name = user.Name,
@@ -438,7 +438,7 @@ namespace TestProject.api_service_test
                 Role = user.Role,
                 IsVerified = user.IsVerified
             });
-            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>())).ReturnsAsync(false);
+            _userServiceMock.Setup(x => x.Delete(It.IsAny<User>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
             //Act
             var result = await _repository.DeleteAccount(user.Id.ToString());
@@ -454,7 +454,7 @@ namespace TestProject.api_service_test
             // Arrange
             var user = new User { Id = Guid.NewGuid(), Name = "John Doe", Email = "doe.john@gmail.com", Role = "User", IsVerified = true };
 
-            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString())).ReturnsAsync(new UserDetail
+            _userDetailServiceMock.Setup(x => x.GetUser(user.Id.ToString(), It.IsAny<CancellationToken>())).ReturnsAsync(new UserDetail
             {
                 Id = user.Id.ToString(),
                 Name = user.Name,
@@ -464,7 +464,7 @@ namespace TestProject.api_service_test
             });
 
             _userServiceMock
-                .Setup(x => x.Delete(It.IsAny<User>()))
+                .Setup(x => x.Delete(It.IsAny<User>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new Exception("Database error during user deletion"));
 
             // Act

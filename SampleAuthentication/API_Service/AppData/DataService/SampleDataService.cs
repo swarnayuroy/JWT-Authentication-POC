@@ -99,7 +99,7 @@ namespace API_Service.AppData.DataService
             this._taskExecution = taskExecution;
         }
 
-        public Task<IEnumerable<T>> Get()
+        public Task<IEnumerable<T>> Get(CancellationToken cancellationToken = default)
         {
             var dataContext = new Data();
             //if (typeof(T) == typeof(Models.Entities.User))
@@ -141,10 +141,11 @@ namespace API_Service.AppData.DataService
             throw new NotFiniteNumberException($"Type {typeof(T).Name} is not supported type");
         }
 
-        public async Task<bool> Save(T entity)
+        public async Task<bool> Save(T entity, CancellationToken cancellationToken = default)
         {
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (typeof(T) == typeof(Models.Entities.User))
                 {
                     var userDetail = entity as Models.Entities.User;
@@ -168,7 +169,7 @@ namespace API_Service.AppData.DataService
                         Role = userDetail.Role.Equals("Superadmin") ? UserRoleType.Superadmin : userDetail.Role.Equals("Admin") ? UserRoleType.Admin : UserRoleType.User
                     };
 
-                    if (await _taskExecution.ExecuteAndCommit(
+                    if (await _taskExecution.ExecuteAndCommit(cancellationToken,
                         () => _dataContextService.SaveUserAsync(user),
                         () => _dataContextService.SaveUserRoleAsync(userRole)
                     ))
@@ -199,7 +200,7 @@ namespace API_Service.AppData.DataService
                         LoggedInAt = accountDetail.LoggedInAt
                     };
 
-                    if (await _taskExecution.ExecuteAndCommit(
+                    if (await _taskExecution.ExecuteAndCommit(cancellationToken,
                         () => _dataContextService.SaveAccountAsync(account)
                     ))
                     {
@@ -223,16 +224,18 @@ namespace API_Service.AppData.DataService
             }
         }
 
-        public async Task<bool> Update(T entity) 
+        public async Task<bool> Update(T entity, CancellationToken cancellationToken = default)
         {
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (typeof(T) == typeof(Models.Entities.User))
                 {
                     var userDetail = entity as Models.Entities.User;
                     if (userDetail != null)
                     {
-                        return await _taskExecution.ExecuteAndCommit(() => _dataContextService.UpdateUserAsync(
+                        return await _taskExecution.ExecuteAndCommit(cancellationToken, 
+                            () => _dataContextService.UpdateUserAsync(
                             new DataContext.Models.User
                             {
                                 Id = userDetail.Id,
@@ -248,7 +251,8 @@ namespace API_Service.AppData.DataService
                     var accountDetail = entity as Models.Entities.Account;
                     if (accountDetail != null)
                     {
-                        return await _taskExecution.ExecuteAndCommit(() => _dataContextService.UpdateAccountAsync(
+                        return await _taskExecution.ExecuteAndCommit(cancellationToken, 
+                            () => _dataContextService.UpdateAccountAsync(
                             new DataContext.Models.Account
                             {
                                 Id = accountDetail.Id,
@@ -270,16 +274,17 @@ namespace API_Service.AppData.DataService
             }            
         }
 
-        public async Task<bool> Delete(T entity)
+        public async Task<bool> Delete(T entity, CancellationToken cancellationToken = default)
         {
             try
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (typeof(T) == typeof(Models.Entities.User))
                 {
                     var userDetail = entity as Models.Entities.User;
                     if (userDetail != null)
                     {
-                        return await _taskExecution.ExecuteAndCommit(() => 
+                        return await _taskExecution.ExecuteAndCommit(cancellationToken, () => 
                                         _dataContextService.DeleteUserAsync(new DataContext.Models.User
                                         {
                                             Id = userDetail.Id,
@@ -321,7 +326,7 @@ namespace API_Service.AppData.DataService
             _logger = new LoggerService<UserDataService>(logger);
             _dataContextProvider = dataContextProvider;
         }
-        public async Task<UserDetail> GetUser(string id)
+        public async Task<UserDetail> GetUser(string id, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -338,7 +343,7 @@ namespace API_Service.AppData.DataService
                                       Role = role.Role == UserRoleType.Superadmin ? "Superadmin" : role.Role == UserRoleType.Admin ? "Admin" : "User",
                                       IsVerified = user.IsVerified,
                                       Password = string.Empty
-                                  }).FirstOrDefaultAsync();
+                                  }).FirstOrDefaultAsync(cancellationToken);
 
                 if (userDetail != null)
                 {
@@ -352,7 +357,7 @@ namespace API_Service.AppData.DataService
             return new UserDetail();
         }
 
-        public async Task<FullUserDetail> GetUserDetail(string id)
+        public async Task<FullUserDetail> GetUserDetail(string id, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -370,7 +375,7 @@ namespace API_Service.AppData.DataService
                                       IsVerified = user.IsVerified,
                                       LoggedInAt = account.LoggedInAt == null ? DateTime.MinValue : account.LoggedInAt,
                                       AccountOld = Convert.ToString(account.CreatedAt)
-                                  }).FirstOrDefaultAsync();
+                                  }).FirstOrDefaultAsync(cancellationToken);
 
                 if (userDetail != null)
                 {
@@ -384,7 +389,7 @@ namespace API_Service.AppData.DataService
             return new FullUserDetail();
         }
 
-        public async Task<UserDetail> GetUserByEmail(string email)
+        public async Task<UserDetail> GetUserByEmail(string email, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(email))
             {
@@ -401,7 +406,7 @@ namespace API_Service.AppData.DataService
                                       Role = role.Role == UserRoleType.Superadmin ? "Superadmin" : role.Role == UserRoleType.Admin ? "Admin" : "User",
                                       IsVerified = user.IsVerified,
                                       Password = string.Empty
-                                  }).FirstOrDefaultAsync();
+                                  }).FirstOrDefaultAsync(cancellationToken);
 
                 if (userDetail != null)
                 {
@@ -414,7 +419,7 @@ namespace API_Service.AppData.DataService
             return new UserDetail();
         }
 
-        public async Task<IEnumerable<UserDetail>> GetUsersByType(string userType, int page = 1, int pageSize = 5)
+        public async Task<IEnumerable<UserDetail>> GetUsersByType(string userType, int page = 1, int pageSize = 5, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(userType))
             {
@@ -439,7 +444,7 @@ namespace API_Service.AppData.DataService
                                           .ThenBy(user => user.Id)
                                           .Skip((page - 1) * pageSize)
                                           .Take(pageSize)
-                                          .ToListAsync();
+                                          .ToListAsync(cancellationToken);
 
                         if (adminUsers.Count() > 0)
                         {
@@ -475,7 +480,7 @@ namespace API_Service.AppData.DataService
                                      .ThenBy(user => user.Id)
                                      .Skip((page - 1) * pageSize)
                                      .Take(pageSize)
-                                     .ToListAsync();
+                                     .ToListAsync(cancellationToken);
 
                         if (users.Count() > 0)
                         {
@@ -502,7 +507,7 @@ namespace API_Service.AppData.DataService
             return Enumerable.Empty<UserDetail>();
         }
 
-        public async Task<IEnumerable<UserDetail>> FindUsers(string searchTerm, int page = 1, int pageSize = 5)
+        public async Task<IEnumerable<UserDetail>> FindUsers(string searchTerm, int page = 1, int pageSize = 5, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(searchTerm))
             {
@@ -527,7 +532,7 @@ namespace API_Service.AppData.DataService
                                    .ThenBy(user => user.Id)
                                    .Skip((page - 1) * pageSize)
                                    .Take(pageSize)
-                                   .ToListAsync();
+                                   .ToListAsync(cancellationToken);
 
                 if (userResults.Count() > 0)
                 {
@@ -559,7 +564,7 @@ namespace API_Service.AppData.DataService
             this._logger = new LoggerService<AccountDataService>(logger);
             this._dataContextProvider = dataContextProvider;
         }
-        public async Task<Models.Entities.Account> CheckAndGetAccount(string userId, string password)
+        public async Task<Models.Entities.Account> CheckAndGetAccount(string userId, string password, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrWhiteSpace(userId) && !string.IsNullOrWhiteSpace(password) && Guid.TryParse(userId, out Guid id))
             {
@@ -573,7 +578,7 @@ namespace API_Service.AppData.DataService
                                                CreatedAt = account.CreatedAt,
                                                Password = account.Password,
                                                LoggedInAt = account.LoggedInAt
-                                           }).FirstOrDefaultAsync();
+                                           }).FirstOrDefaultAsync(cancellationToken);
 
                 if (accountDetail != null)
                 {
@@ -586,7 +591,7 @@ namespace API_Service.AppData.DataService
             return new Models.Entities.Account();
         }
 
-        public async Task<Models.Entities.Account> GetAccountById(string id)
+        public async Task<Models.Entities.Account> GetAccountById(string id, CancellationToken cancellationToken = default)
         {
             if (!string.IsNullOrEmpty(id))
             {
@@ -601,7 +606,7 @@ namespace API_Service.AppData.DataService
                                             UserId = account.UserId,
                                             CreatedAt = account.CreatedAt,
                                             Password = account.Password,
-                                         }).FirstOrDefaultAsync();
+                                         }).FirstOrDefaultAsync(cancellationToken);
 
                     if (accountDetail != null)
                     {
@@ -615,7 +620,7 @@ namespace API_Service.AppData.DataService
             return new Models.Entities.Account();
         }
 
-        public async Task<Models.Entities.Account> GetAccountByUserId(Guid userId)
+        public async Task<Models.Entities.Account> GetAccountByUserId(Guid userId, CancellationToken cancellationToken = default)
         {
             if (userId != Guid.Empty)
             {
@@ -628,7 +633,7 @@ namespace API_Service.AppData.DataService
                                                UserId = account.UserId,
                                                CreatedAt = account.CreatedAt,
                                                Password = account.Password,
-                                           }).FirstOrDefaultAsync();
+                                           }).FirstOrDefaultAsync(cancellationToken);
 
                 if (accountDetail != null)
                 {

@@ -2,6 +2,6 @@
 {
     public interface IUnitOfWork
     {
-        public Task<bool> ExecuteAndCommit(params Func<Task>[] operations);
+        public Task<bool> ExecuteAndCommit(CancellationToken cancellationToken, params Func<Task>[] operations);
     }
 }

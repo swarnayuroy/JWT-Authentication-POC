@@ -192,19 +192,20 @@ namespace API_Service.AppData.DataService
             this._logger = new LoggerService<ExecuteContextTask>(logger);
             this._context = context;
         }
-        public async Task<bool> ExecuteAndCommit(params Func<Task>[] operations)
+        public async Task<bool> ExecuteAndCommit(CancellationToken cancellationToken, params Func<Task>[] operations)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
             string operationNames = string.Join(", ", operations.Select(op => op.Method.Name));
             bool isExecutionSuccessful = false;
             try
             {
                 foreach (var operation in operations)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     await operation();
                 }
 
-                int result = await _context.SaveChangesAsync();
+                int result = await _context.SaveChangesAsync(cancellationToken);
 
                 if (result > 0) {                    
 
@@ -216,12 +217,29 @@ namespace API_Service.AppData.DataService
                 }
 
                 isExecutionSuccessful = true;
-                await transaction.CommitAsync();
+                await transaction.CommitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                // The request token may already be cancelled.
+                // Still attempt to roll back the transaction.
+                try
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                }
+                catch (Exception rollbackException)
+                {
+                    _logger.LogDetails(
+                        LogType.ERROR,
+                        $"Rollback failed: {rollbackException.Message}");
+                }
+
+                throw;
             }
             catch (Exception ex)
             {
                 _logger.LogDetails(LogType.ERROR, $"Error executing {operationNames}: {ex.Message}");
-                await transaction.RollbackAsync();
+                await transaction.RollbackAsync(CancellationToken.None);
             }
             return isExecutionSuccessful;
         }
