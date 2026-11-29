@@ -59,9 +59,21 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Register DbContext with connection string from appsettings.json
-builder.Services.AddDbContext<AuthenticationDbContext>(
-    options => options.UseSqlServer(builder.Configuration.GetConnectionString("AzureDBConnection"))
-);
+var connectionName = string.Empty;
+if (builder.Environment.IsDevelopment())
+{
+    connectionName = "DefaultConnection";
+    Console.WriteLine($"Running in development environment.");
+}
+else
+{
+    connectionName = "AzureDBConnection";
+    Console.WriteLine($"Running in non-development environment.");
+}
+var connectionString = builder.Configuration.GetConnectionString(connectionName)
+    ?? throw new InvalidOperationException($"{connectionName} is not configured.");
+builder.Services.AddDbContext<AuthenticationDbContext>(options 
+    => options.UseSqlServer(connectionString));
 
 // Add CORS policy to allow MVC web app to call this API
 builder.Services.AddCors(options =>
@@ -93,6 +105,7 @@ builder.Services.AddScoped<IAccountService, AccountDataService>();
 builder.Services.AddScoped<IJwtManager, JwtManager>();
 builder.Services.AddSingleton<IHandoffManager, HandoffManager>();
 builder.Services.AddSingleton<RedisConnectionTest>(redisConnectionTest);
+builder.Services.AddScoped<SqlConnectionService>();
 builder.Services.AddScoped<IAccountRepository, AccountRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 
@@ -133,14 +146,18 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 var app = builder.Build();
 
+//Test SQL connection on startup
+using (var scope = app.Services.CreateScope())
+{
+    var sqlConnectionService = scope.ServiceProvider.GetRequiredService<SqlConnectionService>();
+    await sqlConnectionService.TestConnectionAsync();
+}
+
 // Configure the HTTP request pipeline.
 app.UseApiMiddleware();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
