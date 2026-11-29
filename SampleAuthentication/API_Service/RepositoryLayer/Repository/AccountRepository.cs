@@ -36,11 +36,11 @@ namespace API_Service.RepositoryLayer.Repository
             this._jwtManager = jwtManager;
         }
         
-        public async Task<ResponseDetail> CheckCredential(UserCredential userCredential)
+        public async Task<ResponseDetail> CheckCredential(UserCredential userCredential, CancellationToken cancellationToken = default)
         {
             // Find user by email
             _logger.LogDetails(LogType.INFO, $"getting user by email");
-            var user = await _userDetailService.GetUserByEmail(userCredential.Email);
+            var user = await _userDetailService.GetUserByEmail(userCredential.Email, cancellationToken);
             if (user == null || string.IsNullOrEmpty(user.Id))
             {
                 _logger.LogDetails(LogType.WARNING, "incorrect email");
@@ -66,7 +66,7 @@ namespace API_Service.RepositoryLayer.Repository
 
             // Find account by verifying the user id and password
             _logger.LogDetails(LogType.INFO, $"Validating password for the user...");
-            var account = await _accountDataService.CheckAndGetAccount(user.Id.ToString(), userCredential.Password);
+            var account = await _accountDataService.CheckAndGetAccount(user.Id.ToString(), userCredential.Password, cancellationToken);
 
             if (account == null || account.Id == Guid.Empty)
             {
@@ -94,7 +94,7 @@ namespace API_Service.RepositoryLayer.Repository
             }            
 
             account.LoggedInAt = DateTime.Now;
-            if (!await _accountService.Update(account))
+            if (!await _accountService.Update(account, cancellationToken))
             {
                 _logger.LogDetails(LogType.ERROR, $"Failed to save login time for user {user.Id}");
                 return new ResponseDetail { Status = false, Message = "Some error ocurred!" };
@@ -125,7 +125,7 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }
 
-        public async Task<ResponseDetail> CompleteHandoff(HandoffRequest handoffRequest)
+        public async Task<ResponseDetail> CompleteHandoff(HandoffRequest handoffRequest, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrEmpty(handoffRequest.Handoff))
             {
@@ -149,7 +149,7 @@ namespace API_Service.RepositoryLayer.Repository
             }
 
             _logger.LogDetails(LogType.INFO, $"getting user by {userId.ToString()}, after handoff...");
-            var user = await _userDetailService.GetUser(userId.Value.ToString());
+            var user = await _userDetailService.GetUser(userId.Value.ToString(), cancellationToken);
             
             if (user == null || string.IsNullOrEmpty(user.Id))
             {
@@ -162,7 +162,7 @@ namespace API_Service.RepositoryLayer.Repository
             }
 
             _logger.LogDetails(LogType.INFO, $"Fetching account for the user...");
-            var account = await _accountDataService.GetAccountByUserId(userId.Value);
+            var account = await _accountDataService.GetAccountByUserId(userId.Value, cancellationToken);
 
             if (account == null || account.Id == Guid.Empty)
             {
@@ -171,7 +171,7 @@ namespace API_Service.RepositoryLayer.Repository
             }
 
             account.LoggedInAt = DateTime.Now;
-            if (!await _accountService.Update(account))
+            if (!await _accountService.Update(account, cancellationToken))
             {
                 _logger.LogDetails(LogType.ERROR, $"Failed to save login time for user, {userId.ToString()}");
                 return new ResponseDetail { Status = false, Message = "Some error ocurred!" };
@@ -202,11 +202,11 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }
 
-        public async Task<ResponseDetail> RegisterUser(UserDetail userRegistrationDetail)
+        public async Task<ResponseDetail> RegisterUser(UserDetail userRegistrationDetail, CancellationToken cancellationToken = default)
         {
             _logger.LogDetails(LogType.INFO, $"Checking if email exists");
             // Get existing users to check for duplicate email
-            UserDetail existingUsers = await _userDetailService.GetUserByEmail(userRegistrationDetail.Email);            
+            UserDetail existingUsers = await _userDetailService.GetUserByEmail(userRegistrationDetail.Email, cancellationToken);            
             if (!string.IsNullOrEmpty(existingUsers.Email))
             {
                 _logger.LogDetails(LogType.WARNING, $"The email is in use");
@@ -227,7 +227,7 @@ namespace API_Service.RepositoryLayer.Repository
                 IsVerified = false
             };
             // Save user
-            bool userSaved = await _userService.Save(newUser);
+            bool userSaved = await _userService.Save(newUser, cancellationToken);
 
             if (!userSaved)
             {
@@ -250,7 +250,7 @@ namespace API_Service.RepositoryLayer.Repository
             };
 
             // Save account
-            bool accountSaved = await _accountService.Save(newAccount);
+            bool accountSaved = await _accountService.Save(newAccount, cancellationToken);
 
             // Rollback: If account save fails, delete the user that was just saved
             if (!accountSaved)
@@ -273,12 +273,12 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }
 
-        public async Task<ResponseDetail> DeleteAccount(string userId) {
+        public async Task<ResponseDetail> DeleteAccount(string userId, CancellationToken cancellationToken = default) {
             #region Find user and account details
 
             // Find user by Id
             _logger.LogDetails(LogType.INFO, $"getting user by id");
-            var user = await _userDetailService.GetUser(userId);
+            var user = await _userDetailService.GetUser(userId, cancellationToken);
             if (user == null)
             {
                 _logger.LogDetails(LogType.WARNING, "Couldn't find user with the provided ID");
@@ -320,7 +320,7 @@ namespace API_Service.RepositoryLayer.Repository
                     Email = user.Email,
                     Role = user.Role,
                     IsVerified = user.IsVerified
-                });
+                }, cancellationToken);
 
                 if (isUserDeleted) {
                     _logger.LogDetails(LogType.INFO, $"User, {user.Name} has been deleted successfully.");

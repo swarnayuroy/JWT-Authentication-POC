@@ -31,9 +31,9 @@ namespace API_Service.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Check([FromBody] UserCredential userCredential)
+        public async Task<IActionResult> Check([FromBody] UserCredential userCredential, CancellationToken cancellationToken)
         {
-            var response = await _accountService.CheckCredential(userCredential);
+            var response = await _accountService.CheckCredential(userCredential, cancellationToken);
             
             if (response.Status)
             {
@@ -73,9 +73,9 @@ namespace API_Service.Controllers
         [Route("complete-handoff")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(object), StatusCodes.Status401Unauthorized)]
-        public async Task<IActionResult> CompleteHandoff([FromBody] HandoffRequest request)
+        public async Task<IActionResult> CompleteHandoff([FromBody] HandoffRequest request, CancellationToken cancellationToken)
         {
-            var response = await _accountService.CompleteHandoff(request);
+            var response = await _accountService.CompleteHandoff(request, cancellationToken);
             
             if (response.Status)
             {
@@ -130,9 +130,9 @@ namespace API_Service.Controllers
         [ProducesResponseType(typeof(object), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(object), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Register([FromBody] UserDetail userRegistrationDetail)
+        public async Task<IActionResult> Register([FromBody] UserDetail userRegistrationDetail, CancellationToken cancellationToken)
         {
-            var response = await _accountService.RegisterUser(userRegistrationDetail);
+            var response = await _accountService.RegisterUser(userRegistrationDetail, cancellationToken);
             return response.Status
                 ? StatusCode(StatusCodes.Status201Created, response.Message)
                 : Conflict(response.Message);
@@ -146,9 +146,9 @@ namespace API_Service.Controllers
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(object), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(object), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> DeleteAccount(string userId)
+        public async Task<IActionResult> DeleteAccount(string userId, CancellationToken cancellationToken)
         {
-            var response = await _accountService.DeleteAccount(userId);
+            var response = await _accountService.DeleteAccount(userId, cancellationToken);
             return response.Status ? Ok(response) : BadRequest(response.Message);
         }
 

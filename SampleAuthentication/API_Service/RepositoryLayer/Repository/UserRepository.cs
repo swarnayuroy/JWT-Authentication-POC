@@ -17,9 +17,9 @@ namespace API_Service.RepositoryLayer.Repository
             this._userDetailService = userDetailService;
         }
         
-        public async Task<ResponseDetail> GetAllUsersAsync(string userId, string userType, int page, int pageSize)
+        public async Task<ResponseDetail> GetAllUsersAsync(string userId, string userType, int page, int pageSize, CancellationToken cancellationToken = default)
         {
-            var users = await _userDetailService.GetUsersByType(userType, page, pageSize);
+            var users = await _userDetailService.GetUsersByType(userType, page, pageSize, cancellationToken);
             if (users.Any())
             {   
                 int totalUserCount = users.Count();
@@ -69,10 +69,10 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }        
         
-        public async Task<ResponseDetail> GetUserBySearch(string userId, int page, int pageSize, string searchText)
+        public async Task<ResponseDetail> GetUserBySearch(string userId, int page, int pageSize, string searchText, CancellationToken cancellationToken = default)
         {
             _logger.LogDetails(LogType.INFO, $"Searching users with term '{searchText}'");
-            var users = await _userDetailService.FindUsers(searchText, page, pageSize);
+            var users = await _userDetailService.FindUsers(searchText, page, pageSize, cancellationToken);
             if (users.Any())
             {
                 int totalUserCount = users.Count();
@@ -102,9 +102,9 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }
         
-        public async Task<ResponseDetail> GetUserAsync(string id)
+        public async Task<ResponseDetail> GetUserAsync(string id, CancellationToken cancellationToken = default)
         {
-            var user = await _userDetailService.GetUser(id);
+            var user = await _userDetailService.GetUser(id, cancellationToken);
             if (user != null)
             {
                 _logger.LogDetails(LogType.INFO, $"Successfully fetched user: {user.Id}");
@@ -122,9 +122,9 @@ namespace API_Service.RepositoryLayer.Repository
             };
         }
         
-        public async Task<ResponseDetail> GetUserDetailAsync(string id)
+        public async Task<ResponseDetail> GetUserDetailAsync(string id, CancellationToken cancellationToken = default)
         {
-            var userDetail = await _userDetailService.GetUserDetail(id);
+            var userDetail = await _userDetailService.GetUserDetail(id, cancellationToken);
             if (userDetail != null)
             {
                 _logger.LogDetails(LogType.INFO, $"Successfully fetched user detail: {userDetail.Id}");

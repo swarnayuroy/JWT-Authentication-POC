@@ -30,10 +30,17 @@ namespace API_Service.Controllers
         [ProducesResponseType(typeof(string), StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(string), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Get([FromQuery] string userId, [FromQuery] string userType, [FromQuery] int page = 1, [FromQuery] int pageSize = 5, [FromQuery] string searchText = "")
+        public async Task<IActionResult> Get(
+            [FromQuery] string userId, 
+            [FromQuery] string userType, 
+            [FromQuery] int page = 1, 
+            [FromQuery] int pageSize = 5, 
+            [FromQuery] string searchText = "", 
+            CancellationToken cancellationToken = default
+        )
         {
-            var response = string.IsNullOrEmpty(searchText) ? await _userRepository.GetAllUsersAsync(userId, userType, page, pageSize) :
-                            await _userRepository.GetUserBySearch(userId, page, pageSize, searchText);
+            var response = string.IsNullOrEmpty(searchText) ? await _userRepository.GetAllUsersAsync(userId, userType, page, pageSize, cancellationToken) :
+                            await _userRepository.GetUserBySearch(userId, page, pageSize, searchText, cancellationToken);
             if (response.Status)
             {
                 return Ok(userType == "Admin" ? response as ResponseDataDetail<AdminResult> : response as ResponseDataDetail<PagedResult<UserDetail>>);
@@ -54,9 +61,9 @@ namespace API_Service.Controllers
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetById(string id)
+        public async Task<IActionResult> GetById(string id, CancellationToken cancellationToken = default)
         {
-            var response = await _userRepository.GetUserAsync(id);
+            var response = await _userRepository.GetUserAsync(id, cancellationToken);
             if (response.Status)
             {
                 return Ok(response as ResponseDataDetail<UserDetail>);
@@ -74,9 +81,9 @@ namespace API_Service.Controllers
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetDetails(string id)
+        public async Task<IActionResult> GetDetails(string id, CancellationToken cancellationToken = default)
         {
-            var response = await _userRepository.GetUserDetailAsync(id);
+            var response = await _userRepository.GetUserDetailAsync(id, cancellationToken);
             if (response.Status)
             {
                 return Ok(response as ResponseDataDetail<FullUserDetail>);
