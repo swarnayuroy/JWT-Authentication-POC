@@ -60,7 +60,7 @@ builder.Services.AddSwaggerGen(options =>
 
 // Register DbContext with connection string from appsettings.json
 builder.Services.AddDbContext<AuthenticationDbContext>(
-    options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+    options => options.UseSqlServer(builder.Configuration.GetConnectionString("AzureDBConnection"))
 );
 
 // Add CORS policy to allow MVC web app to call this API
