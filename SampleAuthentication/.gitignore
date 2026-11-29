@@ -133,6 +133,8 @@ _ReSharper*/
 # User secrets
 secrets.json
 appsettings.local.json
+API_Service/appsettings.json
+API_Service/appsettings.Development.json
 
 # Temporary files
 *.tmp
